@@ -22,7 +22,7 @@ Small colleges and training centers need a simple LMS to manage learners, course
 - Admin can add courses, lessons and coding assignments
 - Real course content with lesson notes, YouTube link field, outcome and time
 - Coding assignment auto-check without dangerous code execution
-- Reports with completed tasks, pending tasks and average grade
+- Reports with mini projects completed, pending mini projects, course progress and average grade
 - Modern dark, emerald and glass LMS UI
 - Responsive pages for desktop and mobile
 - Mock-based tests and route tests
@@ -58,7 +58,7 @@ http://localhost:3000/signin
 
 | Route | Purpose |
 | --- | --- |
-| `/signup` | Create user with name, email, password and role |
+| `/signup` | Create student account with name, email and password |
 | `/signin` | Login with email and password |
 | `/logout` | End current session |
 | `/` | Student/instructor dashboard |
@@ -79,8 +79,20 @@ The app does not run user code. That would be unsafe. Instead, each task has req
 
 Result:
 
-- Correct answer: `Task Completed`, full marks and feedback
-- Wrong answer: `Try Again`, zero marks and feedback
+- Score `60%` or above: `Task Completed` / `Passed`
+- Score below `60%`: `Try Again`
+- Empty score: `Pending Review`
+
+## Mini project and course completion rule
+
+A mini project is one coding assignment. A course is completed only when all mini projects inside that course are passed.
+
+Example:
+
+- If a student passes 3 mini projects inside one course, the dashboard shows `3 Mini Projects Completed`.
+- It does not show `3 Courses Completed`.
+- The course completed count becomes 1 only when every mini project in that course has score `60%` or above.
+- Course progress is calculated as passed mini projects divided by total mini projects in that course.
 
 ## Database tables
 

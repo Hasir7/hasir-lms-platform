@@ -8,7 +8,7 @@ class AssignmentRepository {
       SELECT assignments.*, courses.title AS course
       FROM assignments
       JOIN courses ON courses.id = assignments.course_id
-      ORDER BY assignments.due_date
+      ORDER BY courses.id, assignments.due_date, assignments.id
     `).all();
   }
 
@@ -43,7 +43,7 @@ class AssignmentRepository {
       JOIN courses ON courses.id = assignments.course_id
       JOIN users ON users.id = submissions.student_id
       ${where}
-      ORDER BY submissions.created_at DESC
+      ORDER BY submissions.created_at DESC, submissions.id DESC
     `).all(...params);
   }
 

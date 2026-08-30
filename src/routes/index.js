@@ -51,7 +51,7 @@ module.exports=({dashboardService,courseRepository,userRepository,assignmentRepo
     });
     res.render('assignments',{assignments:assignmentRepository.all(),submissions,assignmentResults});
   });
-  router.post('/assignments/:id/submit',requireAuth,(req,res)=>{const submission=assignmentRepository.createSubmission({assignmentId:req.params.id,studentId:req.currentUser.id,content:req.body.content});notificationRepository.create(req.currentUser.id,submission.feedback);res.redirect('/assignments');});
+  router.post('/assignments/:id/submit',requireAuth,(req,res)=>{const submission=assignmentRepository.createSubmission({assignmentId:req.params.id,studentId:req.currentUser.id,content:req.body.content});notificationRepository.create(req.currentUser.id,submission.feedback);res.redirect(`/assignments#assignment-${req.params.id}`);});
   router.post('/submissions/:id/grade',requireAuth,(req,res)=>{protect(req.currentUser,'grade',()=>gradingService.grade({submissionId:req.params.id,studentId:Number(req.body.studentId),score:Number(req.body.score),feedback:req.body.feedback}));res.redirect('/assignments');});
   router.get('/reports',requireAuth,(req,res)=>res.render('reports',{report:reportService.summary(req.currentUser.role==='student'?{studentId:req.currentUser.id}:{}),notifications:notificationRepository.allForUser(req.currentUser.id)}));
   router.get('/admin',requireAuth,requireRole('admin'),(req,res)=>res.render('admin',{courses:courseRepository.all(),users:userRepository.all(),assignments:assignmentRepository.all(),submissions:assignmentRepository.submissions(),report:reportService.summary()}));

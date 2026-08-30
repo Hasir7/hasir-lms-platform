@@ -93,7 +93,9 @@ test('dashboard uses real completed count and no fake activity', async () => {
   const agent = await signin(application);
   const response = await agent.get('/');
   expect(response.status).toBe(200);
-  expect(response.text).toContain('Completed tasks');
+  expect(response.text).toContain('Mini Projects Completed');
+  expect(response.text).toContain('Pending Mini Projects');
+  expect(response.text).toContain('Course Progress');
   expect(response.text).toContain('No activity yet');
   expect(response.text).not.toContain('9 projects completed');
   expect(response.text).not.toContain('Mentor Connect');
@@ -164,10 +166,13 @@ test('coding assignment correct answer auto-grades completed', async () => {
     content: 'class User { constructor(name){} can(action){ return true } }'
   });
   expect(response.status).toBe(302);
+  expect(response.headers.location).toBe('/assignments#assignment-1');
   const reports = await agent.get('/reports');
   expect(reports.text).toContain('Task Completed');
   expect(reports.text).toContain('100%');
   const assignments = await agent.get('/assignments');
+  expect(assignments.text).toContain('id="assignment-1"');
+  expect(assignments.text).toContain('Create a User class');
   expect(assignments.text).toContain('✓ Correct - Task Completed');
 });
 
@@ -226,7 +231,7 @@ test('report grade update shows completed tasks', async () => {
   });
   const response = await agent.get('/reports');
   expect(response.status).toBe(200);
-  expect(response.text).toContain('Completed');
+  expect(response.text).toContain('Mini Projects Completed');
 });
 
 test('reports start from real database data without fake completions', async () => {
@@ -234,15 +239,19 @@ test('reports start from real database data without fake completions', async () 
   const agent = await signin(application);
   const response = await agent.get('/reports');
   expect(response.status).toBe(200);
-  expect(response.text).toContain('Completed');
-  expect(response.text).toContain('Pending');
+  expect(response.text).toContain('Mini Projects Completed');
+  expect(response.text).toContain('Pending Mini Projects');
   expect(response.text).not.toContain('9 projects completed');
 });
 
 test('report service uses score based completion rules', () => {
   const courses = { all: jest.fn().mockReturnValue([{ id: 1 }]) };
   const assignments = {
-    all: jest.fn().mockReturnValue([{ id: 1 }, { id: 2 }, { id: 3 }]),
+    all: jest.fn().mockReturnValue([
+      { id: 1, course_id: 1 },
+      { id: 2, course_id: 1 },
+      { id: 3, course_id: 1 }
+    ]),
     submissions: jest.fn().mockReturnValue([
       { assignment_id: 1, score: 88, state: 'graded', student: 'A', assignment: 'High score' },
       { assignment_id: 2, score: 40, state: 'graded', student: 'B', assignment: 'Low score' },
@@ -251,13 +260,75 @@ test('report service uses score based completion rules', () => {
   };
   const report = new ReportService(courses, assignments).summary();
   expect(report.completed).toBe(1);
+  expect(report.miniProjectsCompleted).toBe(1);
   expect(report.pending).toBe(2);
+  expect(report.pendingMiniProjects).toBe(2);
+  expect(report.coursesCompleted).toBe(0);
+  expect(report.courseProgress[0].percent).toBe(33);
   expect(report.average).toBe(64);
   expect(report.recentSubmissions.map(item => item.statusLabel)).toEqual([
     'Task Completed',
     'Try Again',
     'Pending Review'
   ]);
+});
+
+test('three passed mini projects in one course do not become three completed courses', async () => {
+  const application = app();
+  const admin = await signin(application, 'admin@gmail.com');
+  await admin.post('/admin/assignments').send({
+    courseId: 1,
+    title: 'Prototype a Profile Card',
+    problemStatement: 'Use the words profile and render in your answer.',
+    starterCode: 'function profileCard() {}',
+    validationKeywords: 'profile,render',
+    expectedAnswer: 'profile render',
+    dueDate: '2026-12-01',
+    maxScore: 100
+  });
+  await admin.post('/admin/assignments').send({
+    courseId: 1,
+    title: 'Protect an Admin Route',
+    problemStatement: 'Use the words admin and middleware in your answer.',
+    starterCode: 'function protect() {}',
+    validationKeywords: 'admin,middleware',
+    expectedAnswer: 'admin middleware',
+    dueDate: '2026-12-02',
+    maxScore: 100
+  });
+
+  const student = await signin(application);
+  await student.post('/assignments/1/submit').send({ content: 'class constructor can' });
+  await student.post('/assignments/7/submit').send({ content: 'profile render' });
+  await student.post('/assignments/8/submit').send({ content: 'admin middleware' });
+
+  const dashboard = await student.get('/');
+  expect(dashboard.text).toContain('Mini Projects Completed');
+  expect(dashboard.text).toContain('1 Courses Completed');
+  expect(dashboard.text).not.toContain('3 Courses Completed');
+
+  const reports = await student.get('/reports');
+  expect(reports.text).toContain('3/3 mini projects passed');
+  expect(reports.text).toContain('Courses Completed');
+});
+
+test('course completed count waits until all course assignments are passed', () => {
+  const courses = { all: jest.fn().mockReturnValue([{ id: 1, title: 'Course A' }]) };
+  const assignments = {
+    all: jest.fn().mockReturnValue([
+      { id: 1, course_id: 1 },
+      { id: 2, course_id: 1 },
+      { id: 3, course_id: 1 }
+    ]),
+    submissions: jest.fn().mockReturnValue([
+      { assignment_id: 1, score: 88, state: 'graded', student: 'A', assignment: 'One' },
+      { assignment_id: 2, score: 90, state: 'graded', student: 'A', assignment: 'Two' }
+    ])
+  };
+  const report = new ReportService(courses, assignments).summary();
+  expect(report.miniProjectsCompleted).toBe(2);
+  expect(report.coursesCompleted).toBe(0);
+  expect(report.courseProgress[0]).toMatchObject({ passed: 2, total: 3, percent: 67, completed: false });
 });
 
 test('student report does not show other students submissions', async () => {

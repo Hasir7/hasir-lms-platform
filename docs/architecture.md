@@ -71,9 +71,21 @@ Assignments are coding-style tasks. Each task has problem statement, starter cod
 
 The app does not run submitted code. This is safer. It checks normalized text against required keywords.
 
-- If all keywords match, result is `Task Completed`.
-- If keywords do not match, result is `Try Again`.
+- If score is `60%` or above, result is `Task Completed` / `Passed`.
+- If score is below `60%`, result is `Try Again`.
+- If score is empty, result is `Pending Review`.
 - Score and feedback are saved in the `submissions` table.
+
+## Mini project and course completion
+
+One assignment is called one mini project. Course completion is different.
+
+- Mini project completed means one assignment has score `60%` or above.
+- Pending mini project means the assignment is not passed yet.
+- Course completed means every assignment inside that course is passed.
+- Course progress is passed assignments divided by total assignments in that course.
+
+So if a student completes 3 mini projects inside one course, the LMS shows `3 Mini Projects Completed`. It does not show `3 Courses Completed`.
 
 ## Routes table
 
@@ -148,8 +160,9 @@ The reports page shows:
 
 - Total courses
 - Total assignments
-- Completed tasks
-- Pending tasks
+- Mini projects completed
+- Pending mini projects
+- Course progress
 - Average grade
 - Recent submissions table
 
