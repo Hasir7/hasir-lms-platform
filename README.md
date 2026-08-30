@@ -4,6 +4,11 @@ Hasir LMS Platform is a real-style EdTech Learning Management System built with 
 
 Frontend upgraded to professional LMS dashboard style.
 
+## Links
+
+- GitHub: https://github.com/Hasir7/hasir-lms-platform
+- Azure: https://hasir-lms-platform-hasir96.azurewebsites.net
+
 ## What problem it solves
 
 Small colleges and training centers need a simple LMS to manage learners, courses, sessions, coding tasks, grades and reports. This project solves that problem with a simple but professional full-stack web app.
@@ -63,6 +68,10 @@ http://localhost:3000/signin
 | `/reports` | LMS analytics and grades |
 | `/admin` | Admin dashboard |
 | `/api/health` | Health check |
+
+## Deployment note
+
+SQLite is used for this capstone/demo project. PostgreSQL is recommended for a real production LMS.
 
 ## Coding assignment auto-check
 
