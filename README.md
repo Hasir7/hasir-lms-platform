@@ -1,0 +1,105 @@
+# Hasir LMS Platform
+
+Hasir LMS Platform is a real-style EdTech Learning Management System built with Node.js, Express, EJS and SQLite. It shows real signup/signin, sessions, admin dashboard, courses, lessons, coding assignments, auto-check grading, reports, OOP, SOLID and design patterns.
+
+Frontend upgraded to professional LMS dashboard style.
+
+## What problem it solves
+
+Small colleges and training centers need a simple LMS to manage learners, courses, sessions, coding tasks, grades and reports. This project solves that problem with a simple but professional full-stack web app.
+
+## Main features
+
+- Real signup and signin using hashed passwords with `bcryptjs`
+- Session-based login with secure HTTP-only cookies
+- Logout route
+- Admin dashboard at `/admin`
+- Admin can add courses, lessons and coding assignments
+- Real course content with lesson notes, YouTube link field, outcome and time
+- Coding assignment auto-check without dangerous code execution
+- Reports with completed tasks, pending tasks and average grade
+- Modern dark, emerald and glass LMS UI
+- Responsive pages for desktop and mobile
+- Mock-based tests and route tests
+
+## Demo accounts
+
+All seeded demo accounts use this password:
+
+```text
+password123
+```
+
+| Role | Email |
+| --- | --- |
+| Student | `hasir@gmail.com` |
+| Admin | `admin@gmail.com` |
+
+## Run locally
+
+```bash
+npm install
+npm test
+npm start
+```
+
+Open:
+
+```text
+http://localhost:3000/signin
+```
+
+## Important routes
+
+| Route | Purpose |
+| --- | --- |
+| `/signup` | Create user with name, email, password and role |
+| `/signin` | Login with email and password |
+| `/logout` | End current session |
+| `/` | Student/instructor dashboard |
+| `/courses` | Course catalogue |
+| `/courses/:id` | Course overview, lessons and assignments |
+| `/assignments` | Coding tasks and submissions |
+| `/reports` | LMS analytics and grades |
+| `/admin` | Admin dashboard |
+| `/api/health` | Health check |
+
+## Coding assignment auto-check
+
+The app does not run user code. That would be unsafe. Instead, each task has required keywords or an expected answer. Student submission text is normalized and checked against those keywords.
+
+Result:
+
+- Correct answer: `Task Completed`, full marks and feedback
+- Wrong answer: `Try Again`, zero marks and feedback
+
+## Database tables
+
+| Table | Purpose |
+| --- | --- |
+| `users` | Users, roles and password hashes |
+| `courses` | Course title, level, duration, category and progress |
+| `lessons` | Lesson notes, YouTube links, outcomes and estimated time |
+| `assignments` | Coding tasks, starter code and validation rules |
+| `submissions` | Submitted code/text, score, feedback and correctness |
+| `notifications` | User notification messages |
+
+## Design patterns kept
+
+| Pattern | File |
+| --- | --- |
+| Singleton | `src/config/AppConfig.js` |
+| Factory | `src/domain/users/UserFactory.js` |
+| Builder | `src/domain/courses/Course.js` |
+| Adapter, Bridge, Decorator | `src/patterns/structural.js` |
+| Observer | `src/domain/notifications/NotificationCenter.js` |
+| Strategy | `src/domain/grading/GradingStrategies.js` |
+| State | `src/domain/assignments/Submission.js` |
+
+## Test
+
+```bash
+npm test
+```
+
+Tests cover signup, signin, admin access, course lesson rendering, coding assignment correct/wrong answers, reports and role-based access control.

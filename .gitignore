@@ -1,0 +1,11 @@
+node_modules/
+npm-debug.log*
+.env
+.DS_Store
+coverage/
+*.log
+data/*.sqlite-shm
+data/*.sqlite-wal
+data/*.sqlite
+tmp/
+.azure/
