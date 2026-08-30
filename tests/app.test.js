@@ -93,10 +93,15 @@ test('dashboard uses real completed count and no fake activity', async () => {
   const agent = await signin(application);
   const response = await agent.get('/');
   expect(response.status).toBe(200);
-  expect(response.text).toContain('Mini Projects Completed');
-  expect(response.text).toContain('Pending Mini Projects');
+  expect(response.text).toContain('Courses Available');
+  expect(response.text).toContain('Assignments Available');
+  expect(response.text).toContain('Average Grade');
   expect(response.text).toContain('Course Progress');
   expect(response.text).toContain('No activity yet');
+  expect(response.text).not.toContain('Mini Projects Completed');
+  expect(response.text).not.toContain('Pending Mini Projects');
+  expect(response.text).not.toContain('Projects Completed');
+  expect(response.text).not.toContain('Courses Completed');
   expect(response.text).not.toContain('9 projects completed');
   expect(response.text).not.toContain('Mentor Connect');
   expect(response.text).not.toContain('Today, 7:30 PM');
@@ -303,9 +308,12 @@ test('three passed mini projects in one course do not become three completed cou
   await student.post('/assignments/8/submit').send({ content: 'admin middleware' });
 
   const dashboard = await student.get('/');
-  expect(dashboard.text).toContain('Mini Projects Completed');
-  expect(dashboard.text).toContain('1 Courses Completed');
+  expect(dashboard.text).toContain('Courses Available');
+  expect(dashboard.text).toContain('Assignments Available');
+  expect(dashboard.text).toContain('Average Grade');
+  expect(dashboard.text).not.toContain('Mini Projects Completed');
   expect(dashboard.text).not.toContain('3 Courses Completed');
+  expect(dashboard.text).not.toContain('Courses Completed');
 
   const reports = await student.get('/reports');
   expect(reports.text).toContain('3/3 mini projects passed');

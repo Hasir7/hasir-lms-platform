@@ -39,7 +39,7 @@ header h2{margin:5px 0 0;font-size:19px}
 .badge.blue{color:#047857;background:#ecfdf5}.badge.green{color:#007a55;background:#e8fff5}.badge.gold{color:#8a5a00;background:#fff7df}
 .button{display:inline-flex;justify-content:center;align-items:center;width:max-content;margin-top:14px;padding:13px 18px;color:#07110e;background:linear-gradient(135deg,#00c781,#e8fff5);border-radius:13px;text-decoration:none;font-weight:900;box-shadow:0 12px 26px rgba(0,199,129,.22)}
 .button.dark{background:#111827}.button.slim{padding:10px 14px;margin-top:0}
-.stats,.status-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;margin:24px 0}
+.stats,.status-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;margin:24px 0}.dashboard-stats{grid-template-columns:repeat(3,minmax(0,1fr))}
 .stats article,.status-grid article,.activity,.detail,.table,.form-panel,.card,.mentor-card,.title-metric{background:rgba(255,255,255,.92);border:1px solid rgba(226,232,240,.95);box-shadow:var(--shadow);backdrop-filter:blur(12px)}
 .stats article,.status-grid article{border-radius:20px;padding:22px;display:grid;gap:7px}
 .stats b,.status-grid b,.title-metric b{font-size:34px;letter-spacing:0}
